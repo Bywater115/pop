@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>BLACK BLACK HAT — FOCUS FOCUS</title>
+  <style>
+    body{margin:0;background:#000;color:#0f0;font-family:Consolas,monospace;overflow:hidden}
+    header{padding:16px;text-align:center;border-bottom:2px solid #900;color:#f33}
+    #desk{position:relative;width:100vw;height:calc(100vh - 60px)}
+    .modal{
+      position:absolute; width:320px; background:#111; border:1px solid #0f0; box-shadow:0 0 12px #0f0;
+    }
+    .title{cursor:move;background:#020;padding:8px 12px;color:#0f0;font-weight:bold;display:flex;justify-content:space-between;align-items:center}
+    .btn{border:1px solid #0f0;padding:2px 8px;margin-left:8px;background:#100;color:#0f0;cursor:pointer}
+    .body{padding:12px;color:#9f9}
+  </style>
+</head>
+<body>
+  <header>⚠️ BLACK BLACK HAT — <em>FOCUS FOCUS</em> ⚠️</header>
+  <div id="desk"></div>
+
+  <script>
+    const desk = document.getElementById('desk');
+
+    function rand(max){ return Math.floor(Math.random()*max); }
+
+    function spawnBox(label="Close Me") {
+      const box = document.createElement('div');
+      box.className = 'modal';
+      box.style.left = rand(window.innerWidth - 340) + 'px';
+      box.style.top  = rand(window.innerHeight - 200) + 'px';
+
+      box.innerHTML = `
+        <div class="title">
+          <span>BLACK HAT — FOCUS</span>
+          <div>
+            <button class="btn x">X</button>
+          </div>
+        </div>
+        <div class="body">
+          <p>⚡ System breach visual — harmless demo.</p>
+          <p>${label}</p>
+        </div>
+      `;
+
+      // drag
+      const title = box.querySelector('.title');
+      let ox=0, oy=0, dragging=false;
+      title.addEventListener('mousedown', e => {
+        dragging = true; ox = e.clientX - box.offsetLeft; oy = e.clientY - box.offsetTop;
+      });
+      window.addEventListener('mousemove', e => {
+        if(!dragging) return;
+        let x = e.clientX - ox, y = e.clientY - oy;
+        x = Math.max(0, Math.min(x, window.innerWidth - box.offsetWidth));
+        y = Math.max(0, Math.min(y, window.innerHeight - box.offsetHeight));
+        box.style.left = x + 'px'; box.style.top = y + 'px';
+      });
+      window.addEventListener('mouseup', () => dragging = false);
+
+      // “close” just respawns a new one at a new spot
+      box.querySelector('.x').addEventListener('click', () => {
+        desk.removeChild(box);
+        // spawn one (or more) new boxes
+        spawnBox("You closed one… another appears 😈");
+      });
+
+      desk.appendChild(box);
+    }
+
+    // start with a few
+    for(let i=0;i<3;i++) spawnBox("Close Me");
+  </script>
+</body>
+</html>
